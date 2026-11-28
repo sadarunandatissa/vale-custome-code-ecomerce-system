@@ -3,7 +3,7 @@ session_start(); require_once __DIR__.'/config.php';
 $pdo = new PDO('mysql:host=localhost;dbname=vale;charset=utf8mb4','root','',
   [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
 function e($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
-function money($n){ return '$'.number_format($n,2); }
+function money($n){ return 'LKR '.number_format($n,2); }
 function is_admin(){ return isset($_SESSION['uid']) && ($_SESSION['role'] ?? 'customer') !== 'customer'; } // any staff role
 function require_admin(){ if(!is_admin()){ header('Location: ../login.php'); exit; } }
 function can($p){ global $pdo; if(!is_admin()) return false; if($_SESSION['role']==='admin') return true; static $c=null;

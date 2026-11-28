@@ -3,6 +3,7 @@
 -- VALE E-COMMERCE DATABASE
 -- MySQL 8
 -- Normalized relational database (3NF-oriented)
+-- Final category structure: Men and Women only; Sneakers belongs to Women.
 -- =====================================================
 
 CREATE DATABASE IF NOT EXISTS vale
@@ -456,19 +457,21 @@ VALUES
 INSERT INTO sections(section_name)
 VALUES
 ('Men'),
-('Women'),
-('Shoes');
+('Women');
 
+-- Use section names rather than assumed AUTO_INCREMENT IDs.
 INSERT INTO categories(section_id, category_name)
-VALUES
-(1,'Casual Wear'),
-(1,'Formal Wear'),
-(1,'Sportswear & Activewear'),
-(2,'Tops'),
-(2,'Work & Formal'),
-(2,'Casual & Everyday'),
-(3,'Sneakers'),
-(3,'Formal Shoes');
+SELECT s.section_id, c.category_name
+FROM sections s
+JOIN (
+    SELECT 'Men' AS section_name, 'Casual Wear' AS category_name
+    UNION ALL SELECT 'Men', 'Formal Wear'
+    UNION ALL SELECT 'Men', 'Sportswear & Activewear'
+    UNION ALL SELECT 'Women', 'Tops'
+    UNION ALL SELECT 'Women', 'Work & Formal'
+    UNION ALL SELECT 'Women', 'Casual Wear'
+    UNION ALL SELECT 'Women', 'Sneakers'
+) AS c ON c.section_name = s.section_name;
 
 INSERT INTO order_statuses(status_name)
 VALUES

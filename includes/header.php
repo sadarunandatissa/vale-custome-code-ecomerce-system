@@ -8,7 +8,7 @@
 <nav class="navbar border-bottom bg-white sticky-top"><div class="container">
 <a class="navbar-brand brand fs-3" href="index.php">VALE</a>
 <div class="ms-auto d-flex gap-3 align-items-center fs-5">
-<a class="text-dark" href="index.php"><i class="bi bi-shop"></i></a>
+<a class="text-dark" href="shop.php" aria-label="Shop"><i class="bi bi-shop"></i></a>
 <a class="text-dark" href="track.php"><i class="bi bi-truck"></i></a><a class="text-dark" href="wishlist.php"><i class="bi bi-heart"></i></a>
 <a class="text-dark position-relative" href="cart.php"><i class="bi bi-bag"></i>
 <?php if($cartCount): ?><span class="badge rounded-pill bg-dark position-absolute top-0 start-100 translate-middle"><?= $cartCount ?></span><?php endif; ?></a>
