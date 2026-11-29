@@ -225,7 +225,7 @@ body{background:#0b0d12;color:#f2f1ec}
   var dlg = $('dlg'), amt = $('ramt'), left = 0;
   document.querySelectorAll('.ib.rf').forEach(function (b) { b.onclick = function () {
     left = parseFloat(b.dataset.left); $('roid').value = b.dataset.id; $('rnum').textContent = '#' + b.dataset.id;
-    $('rleft').textContent = '$' + left.toFixed(2); amt.max = left; amt.value = ''; $('rrea').value = '';
+    $('rleft').textContent = 'LKR ' + left.toFixed(2); amt.max = left; amt.value = ''; $('rrea').value = '';
     if (typeof dlg.showModal === 'function') dlg.showModal(); else alert('Your browser does not support this dialog. Please update it.');
   }; });
   $('rfull').onclick = function () { amt.value = left.toFixed(2); amt.focus(); };
@@ -233,7 +233,7 @@ body{background:#0b0d12;color:#f2f1ec}
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   $('rform').addEventListener('submit', function (e) {
     var v = parseFloat(amt.value);
-    if (!(v > 0) || v > left + 0.001) { e.preventDefault(); amt.setCustomValidity('Enter an amount up to $' + left.toFixed(2)); amt.reportValidity(); return; }
+    if (!(v > 0) || v > left + 0.001) { e.preventDefault(); amt.setCustomValidity('Enter an amount up to LKR ' + left.toFixed(2)); amt.reportValidity(); return; }
     amt.setCustomValidity(''); $('rgo').disabled = true; $('rgl').textContent = 'Refunding...';
   });
   amt.addEventListener('input', function () { amt.setCustomValidity(''); });

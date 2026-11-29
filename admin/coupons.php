@@ -264,13 +264,13 @@ body{background:#0b0d12;color:#f2f1ec}
 
   // form: type changes the value field, live ticket preview
   var type = $('type'), val = $('value'), code = $('code'), exp = $('expires');
-  function money(n) { return '$' + (Math.round(n * 100) / 100).toString(); }
+  function money(n) { return 'LKR ' + (Math.round(n * 100) / 100).toFixed(2); }
   function refresh() {
     var t = type.value, v = parseFloat(val.value), off;
     $('vlabel').textContent = t === 'percent' ? 'Percent' : (t === 'fixed' ? 'Amount' : 'Value');
     val.disabled = t === 'free_shipping'; val.placeholder = t === 'percent' ? '20' : (t === 'fixed' ? '10.00' : 'Not needed');
     if (t === 'free_shipping') { off = 'Free shipping'; val.value = ''; }
-    else if (!(v > 0)) off = t === 'percent' ? '% off' : '$ off';
+    else if (!(v > 0)) off = t === 'percent' ? '% off' : 'LKR off';
     else off = t === 'percent' ? v + '% off' : money(v) + ' off';
     $('pOff').textContent = off;
     $('pCode').textContent = code.value.trim().toUpperCase() || 'YOURCODE';
