@@ -35,12 +35,10 @@ foreach ($categories as $category) {
     }
     $sections[$category['section_name']]['categories'][] = $category;
 }
-$categoryImages = [];
-foreach ($newArrivals as $arrival) {
-    if (!empty($arrival['img']) && !isset($categoryImages[$arrival['section_name']])) {
-        $categoryImages[$arrival['section_name']] = $arrival['img'];
-    }
-}
+$categoryImages = [
+    'Men' => 'uploads/menoutfits.jpg',
+    'Women' => 'uploads/woemnourfits.jpg',
+];
 $banners = $pdo->query('SELECT * FROM banners WHERE is_active=1 AND image_url IS NOT NULL AND image_url<>"" ORDER BY banner_id DESC')->fetchAll();
 
 $wishlist = [];
