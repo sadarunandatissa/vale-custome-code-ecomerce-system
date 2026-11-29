@@ -166,4 +166,36 @@ body{background:#0b0d12}
             <div class="vc-total"><span>Total</span><span><?=money($t['total'])?></span></div>
             <p class="vc-note">Shipping and tax are finalized at checkout from your country.</p>
             <a class="vc-pay" href="checkout.php"><i class="bi bi-lock"></i> Checkout securely</a>
-            <div class="vc-secure"><i class="bi bi-credit-card" title="Card"></i><i class="bi bi-paypal"
+            <div class="vc-secure"><i class="bi bi-credit-card" title="Card"></i><i class="bi bi-paypal" title="PayPal"></i><i class="bi bi-cash-coin" title="Cash on delivery"></i><i class="bi bi-shield-lock" title="Secure"></i></div>
+        </aside>
+    </div>
+    </form>
+<?php endif; ?>
+</div>
+
+<script>
+(function () {
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); en.target.querySelectorAll('[data-w]').forEach(function (b) { b.style.width = b.dataset.w + '%'; }); io.unobserve(en.target); } });
+    }, {threshold: 0.1}) : null;
+    document.querySelectorAll('.rv').forEach(function (el) {
+        if (io) io.observe(el); else { el.classList.add('in'); el.querySelectorAll('[data-w]').forEach(function (b) { b.style.width = b.dataset.w + '%'; }); }
+    });
+
+    // quantity steppers update the cart automatically
+    var form = document.getElementById('vcform'), timer;
+    function save() { clearTimeout(timer); timer = setTimeout(function () { form.submit(); }, 450); }
+    document.querySelectorAll('.vc-qty').forEach(function (box) {
+        var inp = box.querySelector('input');
+        box.querySelectorAll('button').forEach(function (b) { b.onclick = function () {
+            var max = +inp.max || 99, v = +inp.value + (+b.dataset.d);
+            inp.value = Math.max(1, Math.min(max, v)); save();
+        }; });
+        inp.onchange = function () { var max = +inp.max || 99; inp.value = Math.max(1, Math.min(max, +inp.value || 1)); save(); };
+    });
+    // smooth slide-out on remove
+    document.querySelectorAll('.vc-rm').forEach(function (a) { a.onclick = function (e) {
+        e.preventDefault(); a.closest('.vc-item').classList.add('gone'); setTimeout(function () { location = a.href; }, 300); }; });
+})();
+</script>
+<?php require 'includes/footer.php'; ?>
