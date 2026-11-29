@@ -44,7 +44,7 @@ $counts = []; foreach ($rows as $r) $counts[$r['status_id']] = ($counts[$r['stat
 $pillClass = [1 => 'amber', 2 => 'blue', 3 => 'violet', 4 => 'green', 5 => 'grey', 6 => 'red'];
 $payClass = ['paid' => 'green', 'pending' => 'amber', 'refunded' => 'grey', 'partial_refund' => 'grey'];
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orders - VALE Admin</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orders - VALE Admin</title><link rel="icon" href="../uploads/Vale_%20Curated%20Silhouettes.png">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <style>
@@ -55,7 +55,8 @@ body{background:#0b0d12;color:#f2f1ec}
 
 /* top bar */
 .va-nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.85rem 1.25rem;background:rgba(13,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.va-brand{color:#fff;letter-spacing:.4em;font-weight:300;font-size:1.25rem;text-decoration:none}
+.va-brand{display:inline-flex;align-items:center;gap:.8rem;color:#fff;letter-spacing:.4em;font-weight:300;font-size:1.25rem;text-decoration:none}
+.va-brand img{height:38px;width:auto;max-width:160px;object-fit:contain}
 .va-brand small{letter-spacing:.2em;font-size:.62rem;color:var(--gold);margin-left:.7rem;text-transform:uppercase}
 .va-links{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
 .va-links a{color:#b7bcc8!important;text-decoration:none;font-size:.85rem;padding:.45rem .8rem;border-radius:99px;margin:0!important;transition:.25s}
@@ -132,7 +133,7 @@ body{background:#0b0d12;color:#f2f1ec}
 </head><body>
 
 <nav class="va-nav">
-  <a class="va-brand" href="index.php">VALE<small>Admin</small></a>
+  <a class="va-brand" href="index.php"><img src="../uploads/Vale_%20Curated%20Silhouettes.png" alt="VALE"><small>Admin</small></a>
   <div class="va-links"><?php include '_links.php'; ?><a class="va-out" href="../logout.php" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></a></div>
 </nav>
 

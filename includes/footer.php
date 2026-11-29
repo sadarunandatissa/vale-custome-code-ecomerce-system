@@ -8,6 +8,7 @@
 .vf .vl::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:#c9a96e;transition:.3s}
 .vf .vl:hover{color:#fff}.vf .vl:hover::after{width:100%}
 .vf .vbrand{color:#fff;letter-spacing:.4em;font-weight:300;font-size:1.8rem}
+.vf .vbrand img{display:block;height:54px;width:auto;max-width:220px;object-fit:contain}
 .vf .vsoc a{width:40px;height:40px;border:1px solid #262a34;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-right:.5rem}
 .vf .vsoc a:hover{background:#c9a96e;border-color:#c9a96e;color:#0d0f14;transform:translateY(-3px)}
 .vf .vnews{background:#151821;border:1px solid #262a34;border-radius:.75rem;padding:1.25rem}
@@ -25,7 +26,7 @@
 
 <footer class="vf pt-5 pb-3"><div class="container">
  <div class="row g-4">
-  <div class="col-md-4"><div class="vbrand mb-2">VALE</div>
+  <div class="col-md-4"><div class="vbrand mb-2"><img src="uploads/Vale_%20Curated%20Silhouettes.png" alt="VALE"></div>
    <p class="small pe-md-4">Curated silhouettes for the modern wardrobe. Menswear, womenswear and shoes, chosen with care.</p>
    <div class="vsoc"><a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a><a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
    <a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a><a href="#" aria-label="Pinterest"><i class="bi bi-pinterest"></i></a></div></div>

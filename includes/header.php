@@ -1,6 +1,7 @@
 <?php require_once __DIR__.'/db.php';
 $cartCount = array_sum($_SESSION['cart'] ?? []);
 $cur = basename($_SERVER['SCRIPT_NAME']);
+$logo = 'uploads/' . rawurlencode('Vale_ Curated Silhouettes.png');
 $menu = [];
 foreach ($pdo->query('SELECT s.section_id,s.section_name,c.category_id,c.category_name FROM sections s LEFT JOIN categories c USING(section_id) ORDER BY s.section_id,c.category_id') as $r) {
   $menu[$r['section_id']]['name'] = $r['section_name'];
@@ -10,6 +11,7 @@ function vact($f, $cur) { return $f === $cur ? ' active' : ''; }
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VALE - Curated Silhouettes</title>
+<link rel="icon" href="<?=$logo?>">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <style>
@@ -26,6 +28,7 @@ function vact($f, $cur) { return $f === $cur ? ' active' : ''; }
 
 .vh-brand{grid-column:1;grid-row:1;color:#fff!important;font-size:1.6rem;line-height:1;letter-spacing:.4em;font-weight:300;margin-right:-.4em}
 .vh-brand:hover{color:#c9a96e!important}
+.vh-brand img{display:block;height:42px;width:auto;max-width:180px;object-fit:contain}
 
 .vh-act{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:.25rem}
 .vh-ic{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:none;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;line-height:1;position:relative;cursor:pointer}
@@ -84,7 +87,7 @@ function vact($f, $cur) { return $f === $cur ? ' active' : ''; }
 
 <header class="vh" id="vh">
  <div class="container vh-in">
-  <a class="vh-brand" href="index.php">VALE</a>
+  <a class="vh-brand" href="index.php" aria-label="VALE home"><img src="<?=$logo?>" alt="VALE" onerror="this.replaceWith(document.createTextNode('VALE'))"></a>
 
   <nav class="vh-nav" id="vnav" aria-label="Main">
    <a class="vh-link<?=vact('index.php',$cur)?>" href="index.php">Home</a>

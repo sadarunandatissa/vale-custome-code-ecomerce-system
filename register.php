@@ -47,6 +47,7 @@ body{background:#0b0d12}
 @keyframes vspin{to{transform:rotate(360deg)}}
 .vl-brand{color:#fff;font-size:1.8rem;letter-spacing:.4em;font-weight:300;text-decoration:none}
 .vl-brand:hover{color:var(--gold)}
+.vl-brand img{display:block;height:72px;width:auto;max-width:260px;object-fit:contain}
 .vl-side h2{font-family:Georgia,serif;font-size:clamp(1.8rem,3.2vw,2.6rem);letter-spacing:-.04em;line-height:1.08;color:#fff;margin:0 0 .75rem}
 .vl-side h2 em{font-style:italic;font-weight:400;color:var(--gold)}
 .vl-side p{color:#b7bcc8;line-height:1.75;margin:0 0 1.5rem;max-width:340px}
@@ -124,7 +125,7 @@ body{background:#0b0d12}
     <aside class="vl-side">
       <?php if ($art): ?><img src="<?= e($art) ?>" alt=""><?php endif; ?>
       <span class="vl-ring"></span><span class="vl-ring b"></span>
-      <a class="vl-brand" href="index.php">VALE</a>
+      <a class="vl-brand" href="index.php" aria-label="VALE home"><img src="uploads/Vale_%20Curated%20Silhouettes.png" alt="VALE"></a>
       <div>
         <h2>Join the world of <em>considered</em> style.</h2>
         <p>Create your free account and make every visit a little more yours.</p>
