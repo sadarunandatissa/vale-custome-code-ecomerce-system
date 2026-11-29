@@ -138,17 +138,24 @@ body{background:#0b0d12}
 .vale-home .pcard .badge.bg-dark{background:var(--gold)!important;color:#0b0d12}
 
 /* category cards */
-.vale-category-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:100%;min-height:350px;padding:1.75rem;border-radius:1rem;
- background:linear-gradient(150deg,#232733,#12151c);border:1px solid var(--line);overflow:hidden;color:#fff;transition:border-color .3s,transform .3s}
-.vale-category-card:hover{border-color:var(--gold);transform:translateY(-6px)}
-.vale-category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;transition:transform .7s ease,opacity .4s}
-.vale-category-card:hover img{transform:scale(1.07);opacity:.45}
-.vale-category-card:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,13,18,.85),transparent 60%)}
-.vale-category-card>*:not(img){position:relative;z-index:1}
-.vale-category-card h3{font:clamp(2.2rem,4vw,3rem) Georgia,serif;margin:.5rem 0 0}
-.vale-category-links{display:flex;flex-wrap:wrap;gap:.5rem}
-.vale-category-links a{border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:.42rem .85rem;color:#fff;text-decoration:none;font-size:.78rem;backdrop-filter:blur(6px)}
-.vale-category-links a:hover{background:var(--gold);border-color:var(--gold);color:#0b0d12;transform:translateY(-2px)}
+.vcat{display:flex;flex-direction:column;height:100%;background:var(--card);border:1px solid var(--line);border-radius:1rem;overflow:hidden;transition:border-color .3s}
+.vcat:hover,.vcat:focus-within{border-color:#3a4152}
+.vcat-hero{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(150deg,#232733,#12151c)}
+.vcat-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7;transition:transform .8s cubic-bezier(.2,.7,.2,1),opacity .4s}
+.vcat-hero:hover img{transform:scale(1.05);opacity:.85}
+.vcat-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,13,18,.9),rgba(11,13,18,.05) 65%)}
+.vcat-title{position:absolute;z-index:1;left:1.5rem;bottom:1.25rem}
+.vcat-title small{display:block;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.vcat-title b{display:block;font:400 clamp(2.4rem,4.5vw,3.4rem)/1.05 Georgia,serif;letter-spacing:-.04em;margin-top:.3rem}
+.vcat-go{position:absolute;z-index:1;right:1.25rem;bottom:1.4rem;display:inline-flex;align-items:center;gap:.4rem;height:36px;padding:0 1rem;border:1px solid rgba(255,255,255,.35);border-radius:99px;font-size:.8rem;font-weight:600;backdrop-filter:blur(6px);transition:background .25s,border-color .25s,color .25s}
+.vcat-hero:hover .vcat-go,.vcat-hero:focus-visible .vcat-go{background:var(--gold);border-color:var(--gold);color:#0b0d12}
+.vcat-list{list-style:none;margin:0;padding:.35rem 1.5rem .6rem;display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}
+.vcat-list a{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.95rem 0;border-bottom:1px solid var(--line);color:#d6d8de;text-decoration:none;font-size:.92rem}
+.vcat-list a i{color:var(--muted);font-size:.9rem;transition:transform .25s,color .25s}
+.vcat-list a:hover,.vcat-list a:focus-visible{color:var(--gold)}
+.vcat-list a:hover i,.vcat-list a:focus-visible i{color:var(--gold);transform:translateX(4px)}
+.vcat-hero:focus-visible,.vcat-list a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-width:575.98px){.vcat-list{grid-template-columns:1fr}.vcat-hero{aspect-ratio:4/3}}
 
 /* about */
 .vale-about{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:1.25rem;padding:clamp(2rem,6vw,4.5rem)}
@@ -159,7 +166,7 @@ body{background:#0b0d12}
 .vale-end{padding-bottom:1rem}
 
 @media(max-width:991.98px){.vale-hero{grid-template-columns:1fr;min-height:0}.vale-hero-art{order:-1}.vale-art-card{width:min(100%,340px)}.vale-trust{grid-template-columns:1fr}}
-@media(max-width:767.98px){.vale-section{padding-top:3.5rem}.vale-section-heading{flex-direction:column;align-items:flex-start}.vale-category-card{min-height:300px}.vale-campaign{height:150px}.vale-stamp{width:92px;height:92px;font-size:.58rem}}
+@media(max-width:767.98px){.vale-section{padding-top:3.5rem}.vale-section-heading{flex-direction:column;align-items:flex-start}.vale-campaign{height:150px}.vale-stamp{width:92px;height:92px;font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.vale-home *,.vale-home *:before,.vale-home *:after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.vale-hero h1 .ln>span{transform:none}}
 
 /* quick-view modal (lives outside .vale-home) */
@@ -242,16 +249,18 @@ body{background:#0b0d12}
         </div>
         <div class="row g-4">
             <?php foreach (['Men', 'Women'] as $sectionName): if (!isset($sections[$sectionName])) continue; $section = $sections[$sectionName]; ?>
-                <div class="col-md-6 rv">
-                    <article class="vale-category-card">
-                        <?php if (!empty($categoryImages[$sectionName])): ?><img src="<?=e($categoryImages[$sectionName])?>" alt="" loading="lazy"><?php endif; ?>
-                        <div><span class="vale-eyebrow">The VALE edit</span><h3><?=$sectionName?></h3></div>
-                        <div class="vale-category-links">
+                <div class="col-md-6">
+                    <article class="vcat">
+                        <a class="vcat-hero" href="shop.php?sec=<?=(int)$section['section_id']?>" aria-label="Shop all <?=e($sectionName)?>">
+                            <?php if (!empty($categoryImages[$sectionName])): ?><img src="<?=e($categoryImages[$sectionName])?>" alt="" loading="lazy"><?php endif; ?>
+                            <span class="vcat-title"><small>The VALE edit</small><b><?=e($sectionName)?></b></span>
+                            <span class="vcat-go">Shop all <i class="bi bi-arrow-up-right"></i></span>
+                        </a>
+                        <ul class="vcat-list">
                             <?php foreach ($section['categories'] as $category): ?>
-                                <a href="shop.php?cat=<?=$category['category_id']?>"><?=e($category['category_name'])?></a>
+                                <li><a href="shop.php?cat=<?=(int)$category['category_id']?>"><span><?=e($category['category_name'])?></span><i class="bi bi-arrow-right"></i></a></li>
                             <?php endforeach; ?>
-                            <a href="shop.php?sec=<?=$section['section_id']?>">Shop all <?=$sectionName?></a>
-                        </div>
+                        </ul>
                     </article>
                 </div>
             <?php endforeach; ?>
