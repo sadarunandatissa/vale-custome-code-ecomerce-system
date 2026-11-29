@@ -201,7 +201,7 @@ body{background:#0b0d12}
     </section>
 
     <div class="vale-marquee rv" aria-hidden="true"><div class="vale-track">
-        <?php for ($i = 0; $i < 2; $i++): foreach (['New arrivals', 'Menswear', 'Womenswear', 'Shoes', 'Curated silhouettes', 'Everyday essentials'] as $word) echo '<span>' . $word . '</span>'; endfor; ?>
+        <?php for ($i = 0; $i < 2; $i++): foreach (['New arrivals', 'Mens wear', 'Women swear', 'Shoes', 'Curated silhouettes', 'Everyday essentials'] as $word) echo '<span>' . $word . '</span>'; endfor; ?>
     </div></div>
 
     <div class="vale-trust">
