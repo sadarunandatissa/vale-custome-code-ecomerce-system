@@ -47,6 +47,12 @@ CREATE TABLE oauth_accounts (
         ON DELETE CASCADE
 );
 
+CREATE TABLE newsletter_subscribers (
+    subscriber_id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    subscribed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE addresses (
     address_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
