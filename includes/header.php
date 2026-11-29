@@ -28,7 +28,7 @@ function vact($f, $cur) { return $f === $cur ? ' active' : ''; }
 
 .vh-brand{grid-column:1;grid-row:1;color:#fff!important;font-size:1.6rem;line-height:1;letter-spacing:.4em;font-weight:300;margin-right:-.4em}
 .vh-brand:hover{color:#c9a96e!important}
-.vh-brand img{display:block;height:42px;width:auto;max-width:180px;object-fit:contain}
+.vh-brand img{display:block;height:50px;width:auto;max-width:210px;object-fit:contain}
 
 .vh-act{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:.25rem}
 .vh-ic{width:42px;height:42px;padding:0;border:0;border-radius:50%;background:none;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;line-height:1;position:relative;cursor:pointer}

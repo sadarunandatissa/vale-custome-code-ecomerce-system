@@ -228,7 +228,7 @@ body{background:#0b0d12;color:#f2f1ec}
   function count(el) {
     var to = parseFloat(el.dataset.val) || 0, money = el.dataset.money === '1', t0 = null;
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    function fmt(v) { return money ? '$' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : Math.round(v).toString(); }
+    function fmt(v) { return money ? 'LKR ' + v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : Math.round(v).toString(); }
     requestAnimationFrame(function step(t) { if (!t0) t0 = t; var p = Math.min((t - t0) / 900, 1); el.textContent = fmt(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); else el.textContent = fmt(to); });
   }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {

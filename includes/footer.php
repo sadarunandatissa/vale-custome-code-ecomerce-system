@@ -8,7 +8,7 @@
 .vf .vl::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:#c9a96e;transition:.3s}
 .vf .vl:hover{color:#fff}.vf .vl:hover::after{width:100%}
 .vf .vbrand{color:#fff;letter-spacing:.4em;font-weight:300;font-size:1.8rem}
-.vf .vbrand img{display:block;height:54px;width:auto;max-width:220px;object-fit:contain}
+.vf .vbrand img{display:block;height:64px;width:auto;max-width:260px;object-fit:contain}
 .vf .vsoc a{width:40px;height:40px;border:1px solid #262a34;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-right:.5rem}
 .vf .vsoc a:hover{background:#c9a96e;border-color:#c9a96e;color:#0d0f14;transform:translateY(-3px)}
 .vf .vnews{background:#151821;border:1px solid #262a34;border-radius:.75rem;padding:1.25rem}
