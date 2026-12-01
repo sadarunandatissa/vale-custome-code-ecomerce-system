@@ -10,6 +10,8 @@ function back($m, $t = 'good', $hash = '') { $_SESSION['flash'] = $m; $_SESSION[
 
 $roles = $pdo->query("SELECT * FROM roles WHERE role_name NOT IN ('customer','admin') ORDER BY role_name")->fetchAll();
 $allroles = $pdo->query("SELECT * FROM roles WHERE role_name<>'customer' ORDER BY role_name")->fetchAll();
+$canAssignAdmin = ($_SESSION['role'] ?? '') === 'admin';
+if (!$canAssignAdmin) $allroles = array_values(array_filter($allroles, function ($role) { return $role['role_name'] !== 'admin'; }));
 $editableIds = array_map('intval', array_column($roles, 'role_id')); $assignableIds = array_map('intval', array_column($allroles, 'role_id'));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -33,9 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'staff_add') {
         $n = trim($_POST['s_name'] ?? ''); $em = trim($_POST['s_email'] ?? ''); $pw = $_POST['s_pass'] ?? ''; $rl = (int)($_POST['s_role'] ?? 0);
         if ($n === '' || strlen($n) > 100) $errS = 'Enter the staff member\'s name.';
-        elseif (!filter_var($em, FILTER_VALIDATE_EMAIL)) $errS = 'Enter a valid email address.';
+        elseif (!filter_var($em, FILTER_VALIDATE_EMAIL) || strlen($em) > 150) $errS = 'Enter a valid email address.';
         elseif (strlen($pw) < 8) $errS = 'The password needs at least 8 characters.';
-        elseif (!in_array($rl, $assignableIds, true)) $errS = 'Choose a role.';
+        elseif (!in_array($rl, $assignableIds, true) && !(!$canAssignAdmin && $target['role_name'] === 'admin' && $rl === (int)$target['role_id'])) $errS = 'Choose a role.';
         else {
             try {
                 $pdo->prepare('INSERT INTO users(name,email,password_hash,role_id) VALUES(?,?,?,?)')->execute([$n, $em, password_hash($pw, PASSWORD_DEFAULT), $rl]);
@@ -44,14 +46,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errS = $x->getCode() === '23000' ? 'An account with that email already exists.' : 'The account could not be created. Try again.';
             }
         }
+    } elseif ($action === 'staff_update') {
+        $id = (int)($_POST['staff_id'] ?? 0);
+        $n = trim($_POST['s_name'] ?? ''); $em = trim($_POST['s_email'] ?? ''); $pw = $_POST['s_pass'] ?? ''; $rl = (int)($_POST['s_role'] ?? 0);
+        $st = $pdo->prepare("SELECT u.user_id,u.role_id,r.role_name FROM users u JOIN roles r USING(role_id) WHERE u.user_id=? AND r.role_name<>'customer'");
+        $st->execute([$id]); $target = $st->fetch();
+        if (!$target) $errS = 'That staff account could not be found.';
+        elseif ($n === '' || strlen($n) > 100) $errS = 'Enter the staff member\'s name.';
+        elseif (!filter_var($em, FILTER_VALIDATE_EMAIL) || strlen($em) > 150) $errS = 'Enter a valid email address.';
+        elseif ($pw !== '' && strlen($pw) < 8) $errS = 'The password needs at least 8 characters.';
+        elseif (!in_array($rl, $assignableIds, true)) $errS = 'Choose a role.';
+        elseif ($id === (int)$_SESSION['uid'] && $rl !== (int)$target['role_id']) $errS = 'You cannot change your own staff role.';
+        elseif ($target['role_name'] === 'admin' && $rl !== (int)$target['role_id'] && (int)$pdo->query("SELECT COUNT(*) FROM users u JOIN roles r USING(role_id) WHERE r.role_name='admin' AND u.is_suspended=0")->fetchColumn() <= 1) $errS = 'At least one active administrator must remain.';
+        else {
+            try {
+                if ($pw !== '') {
+                    $pdo->prepare('UPDATE users SET name=?,email=?,password_hash=?,role_id=? WHERE user_id=?')
+                        ->execute([$n, $em, password_hash($pw, PASSWORD_DEFAULT), $rl, $id]);
+                } else {
+                    $pdo->prepare('UPDATE users SET name=?,email=?,role_id=? WHERE user_id=?')
+                        ->execute([$n, $em, $rl, $id]);
+                }
+                audit($pdo, 'update staff', 'user', $id); back('Staff account updated.', 'good', '#staff');
+            } catch (PDOException $x) {
+                $errS = $x->getCode() === '23000' ? 'An account with that email already exists.' : 'The account could not be updated. Try again.';
+            }
+        }
+    } elseif ($action === 'staff_delete' || $action === 'staff_restore') {
+        $id = (int)($_POST['staff_id'] ?? 0);
+        $st = $pdo->prepare("SELECT u.user_id,u.is_suspended,r.role_name FROM users u JOIN roles r USING(role_id) WHERE u.user_id=? AND r.role_name<>'customer'");
+        $st->execute([$id]); $target = $st->fetch();
+        if (!$target) back('That staff account could not be found.', 'bad', '#staff');
+        if ($id === (int)$_SESSION['uid']) back('You cannot deactivate your own account.', 'bad', '#staff');
+        if ($action === 'staff_delete' && (int)$target['is_suspended']) back('That staff account is already deactivated.', 'bad', '#staff');
+        if ($action === 'staff_restore' && !(int)$target['is_suspended']) back('That staff account is already active.', 'bad', '#staff');
+        if ($action === 'staff_delete' && $target['role_name'] === 'admin' && (int)$pdo->query("SELECT COUNT(*) FROM users u JOIN roles r USING(role_id) WHERE r.role_name='admin' AND u.is_suspended=0")->fetchColumn() <= 1) {
+            back('At least one active administrator must remain.', 'bad', '#staff');
+        }
+        $suspended = $action === 'staff_delete' ? 1 : 0;
+        $pdo->prepare('UPDATE users SET is_suspended=? WHERE user_id=?')->execute([$suspended, $id]);
+        audit($pdo, $action === 'staff_delete' ? 'deactivate staff' : 'restore staff', 'user', $id);
+        back($action === 'staff_delete' ? 'Staff account deactivated. Sign-in is disabled and history is retained.' : 'Staff account restored.', 'good', '#staff');
     }
 }
 
-$staff = $pdo->query("SELECT u.name,u.email,r.role_name FROM users u JOIN roles r USING(role_id) WHERE r.role_name<>'customer' ORDER BY r.role_name, u.name")->fetchAll();
+$staffEditId = $errS && ($_POST['action'] ?? '') === 'staff_update' ? (int)($_POST['staff_id'] ?? 0) : (int)($_GET['edit_staff'] ?? 0);
+$staffForm = null;
+if ($staffEditId) {
+    $st = $pdo->prepare("SELECT u.user_id,u.name,u.email,u.role_id,r.role_name FROM users u JOIN roles r USING(role_id) WHERE u.user_id=? AND r.role_name<>'customer'");
+    $st->execute([$staffEditId]); $staffForm = $st->fetch();
+    if (!$staffForm && !$errS) $errS = 'That staff account could not be found.';
+    if ($staffForm && !$canAssignAdmin && $staffForm['role_name'] === 'admin') $allroles[] = ['role_id' => $staffForm['role_id'], 'role_name' => 'admin'];
+}
+$staff = $pdo->query("SELECT u.user_id,u.name,u.email,u.is_suspended,u.role_id,r.role_name FROM users u JOIN roles r USING(role_id) WHERE r.role_name<>'customer' ORDER BY u.is_suspended, r.role_name, u.name")->fetchAll();
 $logs = $pdo->query('SELECT l.*,u.name FROM audit_logs l JOIN users u USING(user_id) ORDER BY log_id DESC LIMIT 25')->fetchAll();
 $have = [];
 foreach ($pdo->query('SELECT role_id,permission FROM role_permissions')->fetchAll() as $rp) $have[(int)$rp['role_id']][] = $rp['permission'];
 $sp = $errS ? $_POST : [];
+$staffName = $sp['s_name'] ?? ($staffForm['name'] ?? '');
+$staffEmail = $sp['s_email'] ?? ($staffForm['email'] ?? '');
+$staffRole = (int)($sp['s_role'] ?? ($staffForm['role_id'] ?? 0));
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staff - VALE Admin</title><link rel="icon" href="../uploads/Vale_%20Curated%20Silhouettes.png">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -116,7 +170,9 @@ body{background:#0b0d12;color:#f2f1ec}
 .r-t{color:#fff;font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.r-s{display:block;color:var(--muted);font-size:.78rem;margin-top:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:.4rem;height:26px;padding:0 .75rem;border-radius:99px;font-size:.72rem;font-weight:600;white-space:nowrap}
 .pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pill.gold{background:rgba(201,169,110,.14);color:var(--gold)}.pill.grey{background:rgba(141,147,161,.14);color:#aab0bd}
+.pill.gold{background:rgba(201,169,110,.14);color:var(--gold)}.pill.grey{background:rgba(141,147,161,.14);color:#aab0bd}.pill.red{background:rgba(235,106,106,.12);color:#eb8a8a}
+.staff-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}.staff-actions form{margin:0}
+.staff-actions .btn-o{height:38px;padding:0 .9rem;font-size:.8rem}.staff-actions .btn-o.danger{color:#eb8a8a;border-color:#5a2c2c}.staff-actions .btn-o.danger:hover{color:#fff;background:#5a2c2c}
 .va-none{text-align:center;color:var(--muted);padding:2rem 0;font-size:.9rem}.va-none i{display:block;font-size:1.8rem;color:var(--gold);margin-bottom:.4rem}
 
 /* role cards and permission chips */
@@ -168,23 +224,35 @@ body{background:#0b0d12;color:#f2f1ec}
   <section class="va-panel rv" id="staff">
     <div class="va-ph"><h2><i class="bi bi-people"></i>Staff accounts</h2><span class="sub"><?=count($staff)?> account<?=count($staff) === 1 ? '' : 's'?></span></div>
     <?php if ($errS): ?><div class="va-flash bad" role="alert"><i class="bi bi-exclamation-circle fs-5"></i><span><?=e($errS)?></span></div><?php endif; ?>
+    <?php if ($staffForm): ?><div class="va-ph"><h2><i class="bi bi-pencil-square"></i>Edit staff account</h2><a class="btn-o" style="height:40px" href="staff.php#staff"><i class="bi bi-x-lg"></i> Cancel</a></div><?php endif; ?>
     <form method="post" id="sform" novalidate>
-      <input type="hidden" name="action" value="staff_add">
+      <input type="hidden" name="action" value="<?=$staffForm ? 'staff_update' : 'staff_add'?>">
+      <?php if ($staffForm): ?><input type="hidden" name="staff_id" value="<?=(int)$staffForm['user_id']?>"><?php endif; ?>
       <div class="cf-grid">
-        <div class="cf-f h"><input name="s_name" id="s_name" placeholder="Full name" value="<?=e($sp['s_name'] ?? '')?>" maxlength="100" autocomplete="off" required><label for="s_name">Name</label></div>
-        <div class="cf-f h"><input name="s_email" id="s_email" type="email" placeholder="name@example.com" value="<?=e($sp['s_email'] ?? '')?>" autocomplete="off" required><label for="s_email">Email</label></div>
-        <div class="cf-f h"><input name="s_pass" id="s_pass" type="password" placeholder="At least 8 characters" autocomplete="new-password" required><label for="s_pass">Password</label></div>
-        <div class="cf-f h"><select name="s_role" id="s_role"><?php foreach ($allroles as $r): ?><option value="<?=(int)$r['role_id']?>"<?=((int)($sp['s_role'] ?? 0) === (int)$r['role_id']) ? ' selected' : ''?>><?=e($r['role_name'])?></option><?php endforeach; ?></select><label for="s_role">Role</label></div>
-        <div class="cf-act"><button class="btn-g" id="ssave"><i class="bi bi-person-plus"></i><span>Add staff</span></button></div>
+        <div class="cf-f h"><input name="s_name" id="s_name" placeholder="Full name" value="<?=e($staffName)?>" maxlength="100" autocomplete="off" required><label for="s_name">Name</label></div>
+        <div class="cf-f h"><input name="s_email" id="s_email" type="email" placeholder="name@example.com" value="<?=e($staffEmail)?>" maxlength="150" autocomplete="off" required><label for="s_email">Email</label></div>
+        <div class="cf-f h"><input name="s_pass" id="s_pass" type="password" placeholder="<?=$staffForm ? 'Leave blank to keep current password' : 'At least 8 characters'?>" autocomplete="new-password"<?=$staffForm ? '' : ' required'?>><label for="s_pass"><?=$staffForm ? 'New password (optional)' : 'Password'?></label></div>
+        <div class="cf-f h"><select name="s_role" id="s_role" required><?php foreach ($allroles as $r): ?><option value="<?=(int)$r['role_id']?>"<?=($staffRole === (int)$r['role_id']) ? ' selected' : ''?>><?=e($r['role_name'])?></option><?php endforeach; ?></select><label for="s_role">Role</label></div>
+        <div class="cf-act"><button class="btn-g" id="ssave"><i class="bi bi-<?=$staffForm ? 'save' : 'person-plus'?>"></i><span><?=$staffForm ? 'Save changes' : 'Add staff'?></span></button></div>
       </div>
     </form>
 
     <div class="va-sep"></div>
+    <p class="cf-note">Deactivated accounts cannot sign in. Their order and audit history is retained.</p>
     <div class="bl">
       <?php foreach ($staff as $s): ?>
         <div class="row-i">
           <div class="who"><span class="av" aria-hidden="true"><?=e(initial($s['name']))?></span><div style="min-width:0"><span class="r-t"><?=e($s['name'])?></span><span class="r-s"><?=e($s['email'])?></span></div></div>
           <span class="pill <?=$s['role_name'] === 'admin' ? 'gold' : 'grey'?>"><?=e($s['role_name'])?></span>
+          <span class="pill <?=$s['is_suspended'] ? 'red' : 'grey'?>"><?=$s['is_suspended'] ? 'Deactivated' : 'Active'?></span>
+          <div class="staff-actions">
+            <a class="btn-o" href="?edit_staff=<?=(int)$s['user_id']?>#staff"><i class="bi bi-pencil"></i> Edit</a>
+            <form method="post" onsubmit="return confirm('<?=$s['is_suspended'] ? 'Restore' : 'Deactivate'?> this staff account?<?=$s['is_suspended'] ? '' : ' Sign-in will be disabled; order and audit history will be retained.'?>')">
+              <input type="hidden" name="action" value="<?=$s['is_suspended'] ? 'staff_restore' : 'staff_delete'?>">
+              <input type="hidden" name="staff_id" value="<?=(int)$s['user_id']?>">
+              <button class="btn-o <?=$s['is_suspended'] ? '' : 'danger'?>" type="submit"><i class="bi bi-<?=$s['is_suspended'] ? 'arrow-counterclockwise' : 'person-x'?>"></i> <?=$s['is_suspended'] ? 'Restore' : 'Deactivate'?></button>
+            </form>
+          </div>
         </div>
       <?php endforeach; ?>
       <?php if (!$staff): ?><div class="va-none"><i class="bi bi-people"></i>No staff yet. Add the first account above.</div><?php endif; ?>
@@ -245,9 +313,10 @@ body{background:#0b0d12;color:#f2f1ec}
   $('sform').addEventListener('submit', function (e) {
     var em = $('s_email').value.trim();
     if (!$('s_name').value.trim()) { e.preventDefault(); toast('Enter the staff member\'s name.'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { e.preventDefault(); toast('Enter a valid email address.'); return; }
-    if ($('s_pass').value.length < 8) { e.preventDefault(); toast('The password needs at least 8 characters.'); return; }
-    busy($('ssave'), 'Adding...');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em) || em.length > 150) { e.preventDefault(); toast('Enter a valid email address.'); return; }
+    var editing = !!$('sform').querySelector('[name=staff_id]'), pw = $('s_pass').value;
+    if ((!editing || pw !== '') && pw.length < 8) { e.preventDefault(); toast('The password needs at least 8 characters.'); return; }
+    busy($('ssave'), editing ? 'Saving...' : 'Adding...');
   });
 
   // new role
