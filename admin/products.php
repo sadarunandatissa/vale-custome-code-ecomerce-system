@@ -290,7 +290,7 @@ body{background:#0b0d12;color:#f2f1ec}
 .pf-off{display:none;position:absolute;right:.8rem;top:.8rem;padding:.2rem .6rem;border-radius:99px;background:rgba(201,169,110,.15);border:1px solid rgba(201,169,110,.4);color:var(--gold);font-size:.72rem;font-weight:700}
 .pf-off.show{display:block}
 .pf-badges{display:flex;flex-wrap:wrap;gap:.5rem}
-.pf-badges label{position:static;text-transform:none;letter-spacing:0;font-size:.82rem;color:#b7bcc8;display:block;cursor:pointer}
+.pf-badges label{position:static;text-transform:none;letter-spacing:0;font-size:.82rem;color:#b7bcc8;display:block;cursor:pointer;pointer-events:auto}
 .pf-badges input{position:absolute;opacity:0;width:0;height:0}
 .pf-badges span{display:inline-flex;align-items:center;height:38px;padding:0 1rem;border:1px solid var(--line);border-radius:99px;transition:.25s}
 .pf-badges label:hover span{border-color:#343a4a}

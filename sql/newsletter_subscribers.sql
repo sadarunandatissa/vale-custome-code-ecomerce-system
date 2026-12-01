@@ -1,7 +1,0 @@
-USE vale;
-
-CREATE TABLE IF NOT EXISTS newsletter_subscribers (
-    subscriber_id INT AUTO_INCREMENT PRIMARY KEY,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    subscribed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);

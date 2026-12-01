@@ -1,10 +1,4 @@
 
--- =====================================================
--- VALE E-COMMERCE DATABASE
--- MySQL 8
--- Normalized relational database (3NF-oriented)
--- Final category structure: Men and Women only; Sneakers belongs to Women.
--- =====================================================
 
 CREATE DATABASE IF NOT EXISTS vale
 CHARACTER SET utf8mb4
@@ -12,8 +6,8 @@ COLLATE utf8mb4_unicode_ci;
 
 USE vale;
 
--- =====================================================
--- 1. USER MANAGEMENT
+ -- =====================================================
+--1. USER MANAGEMENT
 -- =====================================================
 
 CREATE TABLE roles (
@@ -68,9 +62,8 @@ CREATE TABLE addresses (
         ON DELETE SET NULL
 );
 
--- =====================================================
+
 -- 2. ROLE PERMISSIONS
--- =====================================================
 
 CREATE TABLE role_permissions (
     role_id INT NOT NULL,
@@ -83,9 +76,8 @@ CREATE TABLE role_permissions (
         ON DELETE CASCADE
 );
 
--- =====================================================
 -- 3. PRODUCT CATEGORIES
--- =====================================================
+
 
 CREATE TABLE sections (
     section_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -103,9 +95,8 @@ CREATE TABLE categories (
         REFERENCES sections(section_id)
 );
 
--- =====================================================
+
 -- 4. PRODUCTS
--- =====================================================
 
 CREATE TABLE products (
     product_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -136,9 +127,8 @@ CREATE TABLE product_images (
         ON DELETE CASCADE
 );
 
--- =====================================================
+
 -- 5. PRODUCT VARIATIONS
--- =====================================================
 
 CREATE TABLE colors (
     color_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -176,9 +166,8 @@ CREATE TABLE product_variants (
     CHECK (low_stock_threshold >= 0)
 );
 
--- =====================================================
+
 -- 6. CUSTOMER FEATURES
--- =====================================================
 
 CREATE TABLE reviews (
     review_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -210,9 +199,8 @@ CREATE TABLE wishlists (
         REFERENCES products(product_id)
 );
 
--- =====================================================
+
 -- 7. COUPONS
--- =====================================================
 
 CREATE TABLE coupons (
     coupon_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -225,18 +213,18 @@ CREATE TABLE coupons (
     CHECK (value >= 0)
 );
 
--- =====================================================
+
 -- 8. ORDER STATUSES
--- =====================================================
+
 
 CREATE TABLE order_statuses (
     status_id INT AUTO_INCREMENT PRIMARY KEY,
     status_name VARCHAR(30) UNIQUE
 );
 
--- =====================================================
+
 -- 9. PAYMENT METHODS
--- =====================================================
+
 
 CREATE TABLE payment_methods (
     method_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -244,9 +232,7 @@ CREATE TABLE payment_methods (
     is_enabled TINYINT(1) DEFAULT 1
 );
 
--- =====================================================
 -- 10. SHIPPING ZONES
--- =====================================================
 
 CREATE TABLE shipping_zones (
     zone_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -258,9 +244,7 @@ CREATE TABLE shipping_zones (
     CHECK (free_over >= 0)
 );
 
--- =====================================================
 -- 11. TAX RATES
--- =====================================================
 
 CREATE TABLE tax_rates (
     country VARCHAR(60) PRIMARY KEY,
@@ -269,9 +253,8 @@ CREATE TABLE tax_rates (
     CHECK (rate_percent >= 0 AND rate_percent <= 100)
 );
 
--- =====================================================
+
 -- 12. ORDERS
--- =====================================================
 
 CREATE TABLE orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -306,9 +289,8 @@ CREATE TABLE orders (
     CHECK (discount_amount >= 0)
 );
 
--- =====================================================
 -- 13. ORDER ITEMS
--- =====================================================
+
 
 CREATE TABLE order_items (
     order_id INT NOT NULL,
@@ -329,9 +311,9 @@ CREATE TABLE order_items (
     CHECK (unit_price >= 0)
 );
 
--- =====================================================
+
 -- 14. PAYMENTS
--- =====================================================
+
 
 CREATE TABLE payments (
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -357,9 +339,9 @@ CREATE TABLE payments (
     CHECK (amount >= 0)
 );
 
--- =====================================================
+
 -- 15. REFUNDS
--- =====================================================
+
 
 CREATE TABLE refunds (
     refund_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -374,9 +356,8 @@ CREATE TABLE refunds (
     CHECK (amount > 0)
 );
 
--- =====================================================
+
 -- 16. WEBSITE BANNERS
--- =====================================================
 
 CREATE TABLE banners (
     banner_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -386,9 +367,8 @@ CREATE TABLE banners (
     is_active TINYINT(1) DEFAULT 1
 );
 
--- =====================================================
 -- 17. WEBSITE CMS PAGES
--- =====================================================
+
 
 CREATE TABLE pages (
     page_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -397,9 +377,9 @@ CREATE TABLE pages (
     body TEXT
 );
 
--- =====================================================
+
 -- 18. AUDIT LOGS
--- =====================================================
+
 
 CREATE TABLE audit_logs (
     log_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -413,9 +393,8 @@ CREATE TABLE audit_logs (
         REFERENCES users(user_id)
 );
 
--- =====================================================
 -- 19. INDEXES
--- =====================================================
+
 
 CREATE INDEX idx_users_role
 ON users(role_id);
@@ -450,9 +429,9 @@ ON reviews(product_id);
 CREATE INDEX idx_audit_user_date
 ON audit_logs(user_id, logged_at);
 
--- =====================================================
+
 -- 20. INITIAL DATA
--- =====================================================
+
 
 INSERT INTO roles(role_name)
 VALUES
@@ -530,6 +509,3 @@ VALUES
 ('return-policy', 'Return Policy', 'Edit me in Admin > CMS.'),
 ('faq', 'FAQ', 'Edit me in Admin > CMS.');
 
--- =====================================================
--- DATABASE CREATION COMPLETED
--- =====================================================
