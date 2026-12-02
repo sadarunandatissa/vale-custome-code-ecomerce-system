@@ -1,0 +1,68 @@
+VALE Ecommerce System - Required Technologies and Dependencies
+
+Core runtime
+- PHP 7.4 or newer (PHP 8.x recommended)
+- Apache 2.4 or another PHP-capable web server
+- MySQL 5.7+ or MariaDB 10.3+ with InnoDB and utf8mb4 support
+- Modern web browser (Chrome, Edge, Firefox, or Safari)
+
+Recommended local development environment
+- XAMPP for Windows (Apache, PHP, and MySQL/MariaDB)
+- phpMyAdmin for importing sql/vale.sql
+
+PHP extensions and features
+- PDO (PHP Data Objects)
+- pdo_mysql
+- cURL
+- OpenSSL
+- JSON
+- Session support
+- mail() support (or a separate SMTP/mail service)
+- File system and URL file-access support for file_get_contents()
+
+Database
+- Database name: vale
+- Import file: sql/vale.sql
+- Default local connection in includes/db.php:
+  MySQL host: localhost
+  Database: vale
+  User: root
+  Password: blank
+
+Frontend libraries loaded through jsDelivr
+- Bootstrap 5.3.3 CSS
+- Bootstrap 5.3.3 JavaScript bundle
+- Bootstrap Icons 1.11.3
+- Vanilla JavaScript (no additional JavaScript framework)
+
+External image and web services
+- Placehold.co (fallback placeholder images)
+- Google Identity Services
+- Google OAuth token verification API
+- Apple Sign in with Apple JS and Apple authentication keys API
+- Stripe Checkout API
+- PayPal REST API
+- PayPal sandbox API by default
+
+Optional server-side dependencies
+- Composer
+- firebase/php-jwt (required only for Apple login)
+  Install with: composer require firebase/php-jwt
+- Vendor autoloader at vendor/autoload.php (required by apple_login.php)
+- PHPMailer or another SMTP library (recommended alternative to PHP mail())
+
+Configuration files
+- includes/config.php
+- includes/db.php
+- .env (currently contains the Google client configuration value)
+
+Required configuration
+- Set BASE_URL to the public/local website address.
+- Set CURRENCY and CURRENCY_LABEL for the store currency.
+- Set MAIL_FROM for outgoing order emails.
+- Configure MySQL credentials in includes/db.php.
+- Configure Google OAuth in includes/config.php and Google Cloud Console.
+- Configure Apple Services ID and HTTPS for Apple Sign-In.
+- Configure STRIPE_SECRET for Stripe Checkout.
+- Configure PAYPAL_CLIENT and PAYPAL_SECRET for PayPal Checkout.
+- Configure SMTP in php.ini/sendmail.ini or replace send_mail() with an SMTP library.
